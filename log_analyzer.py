@@ -1,6 +1,5 @@
 
 
-
 RAW_LOGS = [
     "[10:01:12] INFO user=alex Login success",
     "[10:02:05] ERROR user=ivan Failed login",
@@ -33,10 +32,14 @@ def parse_log_line(line):
     }
 
 
+def get_errors(raw_logs):
+    errors = []
+    for line in raw_logs:
+        parsed = parse_log_line(line)
+        if parsed is not None and parsed["level"] == "ERROR":
+            errors.append(parsed)
+    return errors
 
 
 test_line = RAW_LOGS[0]
-
-print(parse_log_line(test_line))
-print(parse_log_line(RAW_LOGS[4]))
-print(parse_log_line(RAW_LOGS[-1]))
+print(get_errors(RAW_LOGS))
