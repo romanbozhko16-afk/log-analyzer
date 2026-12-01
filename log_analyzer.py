@@ -1,5 +1,4 @@
 
-
 RAW_LOGS = [
     "[10:01:12] INFO user=alex Login success",
     "[10:02:05] ERROR user=ivan Failed login",
@@ -41,5 +40,23 @@ def get_errors(raw_logs):
     return errors
 
 
-test_line = RAW_LOGS[0]
-print(get_errors(RAW_LOGS))
+def find_suspicious_users(raw_logs, threshold=3):
+    errors = get_errors(raw_logs)
+    failed_counts = {}
+    for error in errors:
+        if error["message"] == "Failed login":
+            user = error["user"]
+            if user in failed_counts:
+                failed_counts[user] = failed_counts[user] + 1
+            else:
+                failed_counts[user] = 1
+    suspicious = []
+    for user, count in failed_counts.items():
+        if count >= threshold:
+            suspicious.append(user)
+    return suspicious
+
+
+
+
+print(find_suspicious_users(RAW_LOGS))
