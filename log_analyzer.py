@@ -1,15 +1,4 @@
 
-RAW_LOGS = [
-    "[10:01:12] INFO user=alex Login success",
-    "[10:02:05] ERROR user=ivan Failed login",
-    "[10:02:18] ERROR user=ivan Failed login",
-    "[10:03:01] WARNING user=maria Slow response",
-    "[10:03:45] ERROR user=ivan Failed login",
-    "[10:04:10] ERROR user=alex Payment timeout",
-    "[10:05:00] INFO user=maria Logout",
-    "BROKEN LINE WITHOUT FORMAT"
-]
-
 
 def parse_log_line(line):
     parts = line.split(" ", 3)
@@ -57,6 +46,29 @@ def find_suspicious_users(raw_logs, threshold=3):
     return suspicious
 
 
+def read_logs_from_file(filepath):
+    logs = []
+    with open(filepath, "r", encoding="utf-8") as file:
+        for line in file:
+            logs.append(line.strip())
+    return logs
 
 
-print(find_suspicious_users(RAW_LOGS))
+def print_report(raw_logs):
+    errors = get_errors(raw_logs)
+    suspicious = find_suspicious_users(raw_logs)
+
+    print("=== LOG ANALYSIS REPORT ===")
+    print(f"Total lines: {len(raw_logs)}")
+    print(f"Errors found: {len(errors)}")
+
+    if len(suspicious) > 0:
+        users_text = ", ".join(suspicious)
+        print(f"Suspicious users: {users_text}")
+    else:
+        print("Suspicious users: None")
+
+
+if __name__ == "__main__":
+    logs_from_file = read_logs_from_file("server.log")
+    print_report(logs_from_file)
